@@ -14,6 +14,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://easyeda2kicad.polarlink.co"),
   title: "EasyEDA to KiCad Web - Component Viewer & Converter",
   description: "Convert EasyEDA/LCSC components to KiCad format online. View schematic symbols, PCB footprints in 2D, and 3D models. Download .kicad_sym, .kicad_mod, OBJ, and STEP files.",
   keywords: [
@@ -39,13 +40,13 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: "https://easyeda2kicad-web.vercel.app",
+    url: "https://easyeda2kicad.polarlink.co",
     title: "EasyEDA to KiCad Web - Component Viewer & Converter",
     description: "Convert EasyEDA/LCSC components to KiCad format online. View schematic symbols, PCB footprints, and 3D models.",
     siteName: "EasyEDA to KiCad Web",
     images: [
       {
-        url: "https://easyeda2kicad-web.vercel.app/og-image.png",
+        url: "https://easyeda2kicad.polarlink.co/opengraph-image.png",
         width: 1200,
         height: 630,
         alt: "EasyEDA to KiCad Web Converter",
@@ -57,7 +58,7 @@ export const metadata: Metadata = {
     title: "EasyEDA to KiCad Web - Component Viewer & Converter",
     description: "Convert EasyEDA/LCSC components to KiCad format online. View schematic symbols, PCB footprints, and 3D models.",
     creator: "@hulryung",
-    images: ["https://easyeda2kicad-web.vercel.app/og-image.png"],
+    images: ["https://easyeda2kicad.polarlink.co/opengraph-image.png"],
   },
   robots: {
     index: true,
@@ -85,7 +86,7 @@ export default function RootLayout({
     '@type': 'WebApplication',
     name: 'EasyEDA to KiCad Web',
     description: 'Convert EasyEDA/LCSC components to KiCad format online. View schematic symbols, PCB footprints, and 3D models.',
-    url: 'https://easyeda2kicad-web.vercel.app',
+    url: 'https://easyeda2kicad.polarlink.co',
     applicationCategory: 'DeveloperApplication',
     operatingSystem: 'Any',
     offers: {

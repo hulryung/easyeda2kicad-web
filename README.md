@@ -2,7 +2,7 @@
 
 A web-based tool to convert EasyEDA/LCSC components to KiCad format with real-time 2D and 3D visualization.
 
-🌐 **Live Demo**: [https://easyeda2kicad-web.vercel.app](https://easyeda2kicad-web.vercel.app)
+🌐 **Live Demo**: [https://easyeda2kicad.polarlink.co](https://easyeda2kicad.polarlink.co)
 
 ## 📸 Screenshots
 

@@ -1,7 +1,9 @@
 import { MetadataRoute } from 'next'
 
+export const dynamic = 'force-static'
+
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = 'https://easyeda2kicad-web.vercel.app'
+  const baseUrl = 'https://easyeda2kicad.polarlink.co'
 
   return [
     {

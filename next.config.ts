@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // Static files served by Cloudflare Workers; /api lives in worker/index.ts.
+  output: 'export',
 };
 
 export default nextConfig;

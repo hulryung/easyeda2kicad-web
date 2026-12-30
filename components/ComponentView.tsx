@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useParams } from 'next/navigation';
 import FootprintViewer from '@/components/FootprintViewer';
 import Model3DViewer from '@/components/Model3DViewer';
 import SchematicViewer, { parseSchematicData } from '@/components/SchematicViewer';
@@ -22,9 +21,12 @@ interface ComponentData {
   };
 }
 
-export default function ViewPage() {
-  const params = useParams();
-  const lcscId = params.lcscId as string;
+export default function ComponentView() {
+  const [lcscId, setLcscId] = useState('');
+
+  useEffect(() => {
+    setLcscId(decodeURIComponent(window.location.pathname.split('/')[2] ?? ''));
+  }, []);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string>('');

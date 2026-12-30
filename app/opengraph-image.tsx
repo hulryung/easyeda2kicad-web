@@ -1,6 +1,6 @@
 import { ImageResponse } from 'next/og'
 
-export const runtime = 'edge'
+export const dynamic = 'force-static'
 
 export const alt = 'EasyEDA to KiCad Web - Component Viewer & Converter'
 export const size = {

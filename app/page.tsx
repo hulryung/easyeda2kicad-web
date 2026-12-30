@@ -1,10 +1,8 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
 
 export default function Home() {
-  const router = useRouter();
   const [lcscId, setLcscId] = useState('');
   const [loading, setLoading] = useState(false);
   const [searchHistory, setSearchHistory] = useState<string[]>([]);
@@ -47,7 +45,7 @@ export default function Home() {
       }
 
       saveToHistory(cleanId);
-      router.push(`/view/${cleanId}`);
+      window.location.assign(`/view/${encodeURIComponent(cleanId)}`);
     } catch (error) {
       console.error('Error:', error);
       alert('Failed to find component. Please check the LCSC ID and try again.');

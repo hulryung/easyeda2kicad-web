@@ -1,5 +1,7 @@
 import { MetadataRoute } from 'next'
 
+export const dynamic = 'force-static'
+
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
@@ -9,6 +11,6 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ['/api/'],
       },
     ],
-    sitemap: 'https://easyeda2kicad-web.vercel.app/sitemap.xml',
+    sitemap: 'https://easyeda2kicad.polarlink.co/sitemap.xml',
   }
 }

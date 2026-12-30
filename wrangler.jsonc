@@ -1,0 +1,14 @@
+{
+  "name": "easyeda2kicad-web",
+  "account_id": "622e13db88664b73b0b4ae65912dcbde",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "assets": {
+    "directory": "./out",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*", "/view/*"]
+  },
+  "routes": [{ "pattern": "easyeda2kicad.polarlink.co", "custom_domain": true }]
+}
