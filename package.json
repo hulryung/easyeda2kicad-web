@@ -7,7 +7,8 @@
     "build": "next build && cp out/opengraph-image out/opengraph-image.png",
     "start": "wrangler dev",
     "deploy": "npm run build && wrangler deploy",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test \"tests/*.test.ts\""
   },
   "dependencies": {
     "@react-three/drei": "^10.7.7",

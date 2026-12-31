@@ -19,19 +19,19 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.8,
     },
     {
-      url: `${baseUrl}/view/C25804`,
+      url: `${baseUrl}/view/C14877`,
       lastModified: new Date(),
       changeFrequency: 'monthly',
       priority: 0.8,
     },
     {
-      url: `${baseUrl}/view/C2828`,
+      url: `${baseUrl}/view/C2765186`,
       lastModified: new Date(),
       changeFrequency: 'monthly',
       priority: 0.8,
     },
     {
-      url: `${baseUrl}/view/C14663`,
+      url: `${baseUrl}/view/C7519`,
       lastModified: new Date(),
       changeFrequency: 'monthly',
       priority: 0.8,

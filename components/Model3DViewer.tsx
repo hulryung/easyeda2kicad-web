@@ -1,211 +1,78 @@
 'use client';
 
+import { useEffect, useMemo } from 'react';
 import { Canvas } from '@react-three/fiber';
-import { OrbitControls, Stage, Grid, GizmoHelper, GizmoViewport } from '@react-three/drei';
-import { Suspense, useEffect, useState, useRef } from 'react';
+import { Bounds, GizmoHelper, GizmoViewport, OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
-import { OBJLoader } from 'three/examples/jsm/loaders/OBJLoader.js';
-import { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
+import type { Mesh } from '@/lib/model3d.ts';
 
-interface Model3DViewerProps {
-  modelUrl: string;
+function buildModel(mesh: Mesh): THREE.Group {
+  const group = new THREE.Group();
+  for (const { material, triangles } of mesh.parts) {
+    const positions = new Float32Array(triangles.length * 9);
+    let at = 0;
+    for (const triangle of triangles) {
+      for (const index of triangle) {
+        positions.set(mesh.vertices[index] ?? [0, 0, 0], at);
+        at += 3;
+      }
+    }
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    geometry.computeVertexNormals();
+    group.add(
+      new THREE.Mesh(
+        geometry,
+        new THREE.MeshStandardMaterial({
+          color: new THREE.Color().setRGB(...material.color, THREE.SRGBColorSpace),
+          metalness: 0.1,
+          roughness: 0.6,
+          side: THREE.DoubleSide,
+          transparent: material.transparency > 0,
+          opacity: 1 - material.transparency,
+        }),
+      ),
+    );
+  }
+  const centre = new THREE.Box3().setFromObject(group).getCenter(new THREE.Vector3());
+  group.position.sub(centre);
+  return group;
 }
 
-function Model({ objData }: { objData: string }) {
-  const [model, setModel] = useState<THREE.Group | null>(null);
+export default function Model3DViewer({ mesh }: { mesh: Mesh }) {
+  const model = useMemo(() => buildModel(mesh), [mesh]);
 
-  useEffect(() => {
-    if (!objData) return;
-
-    const loader = new OBJLoader();
-
-    // Suppress OBJLoader warnings about material properties
-    const originalWarn = console.warn;
-    console.warn = (message: any, ...args: any[]) => {
-      if (
-        typeof message === 'string' &&
-        message.includes('THREE.OBJLoader: Unexpected line:') &&
-        (message.includes('"d ') ||
-         message.includes('"Ka ') ||
-         message.includes('"Kd ') ||
-         message.includes('"Ks ') ||
-         message.includes('"newmtl') ||
-         message.includes('"endmtl'))
-      ) {
-        // Suppress these specific warnings
-        return;
-      }
-      originalWarn(message, ...args);
-    };
-
-    try {
-      const loadedModel = loader.parse(objData);
-
-      loadedModel.traverse((child) => {
+  useEffect(
+    () => () => {
+      model.traverse((child) => {
         if (child instanceof THREE.Mesh) {
-          child.material = new THREE.MeshStandardMaterial({
-            color: 0x888888,
-            metalness: 0.5,
-            roughness: 0.5,
-          });
+          child.geometry.dispose();
+          child.material.dispose();
         }
       });
-
-      const box = new THREE.Box3().setFromObject(loadedModel);
-      const center = box.getCenter(new THREE.Vector3());
-      loadedModel.position.sub(center);
-
-      setModel(loadedModel);
-    } catch (error) {
-      console.error('Error parsing OBJ:', error);
-    } finally {
-      // Restore original console.warn
-      console.warn = originalWarn;
-    }
-  }, [objData]);
-
-  if (!model) return null;
-
-  return <primitive object={model} />;
-}
-
-function LoadingFallback() {
-  return (
-    <mesh>
-      <boxGeometry args={[1, 1, 1]} />
-      <meshStandardMaterial color="gray" />
-    </mesh>
+    },
+    [model],
   );
-}
-
-export default function Model3DViewer({ modelUrl }: Model3DViewerProps) {
-  const [objData, setObjData] = useState<string>('');
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string>('');
-  const controlsRef = useRef<OrbitControlsImpl>(null);
-
-  useEffect(() => {
-    if (!modelUrl) {
-      setError('No model URL provided');
-      setLoading(false);
-      return;
-    }
-
-    setLoading(true);
-    setError('');
-
-    fetch(modelUrl)
-      .then(res => {
-        if (!res.ok) throw new Error('Failed to fetch 3D model');
-        return res.text();
-      })
-      .then(data => {
-        setObjData(data);
-        setLoading(false);
-      })
-      .catch(err => {
-        console.error('Error loading 3D model:', err);
-        setError(err.message || 'Failed to load 3D model');
-        setLoading(false);
-      });
-  }, [modelUrl]);
-
-  if (error) {
-    return (
-      <div className="w-full h-full flex items-center justify-center bg-gray-900 rounded-lg">
-        <div className="text-center">
-          <p className="text-red-500 mb-2">Error loading 3D model</p>
-          <p className="text-gray-400 text-sm">{error}</p>
-        </div>
-      </div>
-    );
-  }
-
-  if (loading) {
-    return (
-      <div className="w-full h-full flex items-center justify-center bg-gray-900 rounded-lg">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto mb-4"></div>
-          <p className="text-gray-400">Loading 3D model...</p>
-        </div>
-      </div>
-    );
-  }
-
-  if (!objData) {
-    return (
-      <div className="w-full h-full flex items-center justify-center bg-gray-900 rounded-lg">
-        <p className="text-gray-500">No 3D model available</p>
-      </div>
-    );
-  }
 
   return (
-    <div className="w-full h-full bg-gray-900 rounded-lg overflow-hidden">
-      <div className="p-4 bg-gray-800 border-b border-gray-700">
-        <h3 className="text-lg font-semibold text-white">3D Model Preview</h3>
-        <p className="text-sm text-gray-400 mt-1">
-          Use mouse to rotate, scroll to zoom
-        </p>
-      </div>
-      <div className="w-full h-[600px]">
-        <Canvas
-          camera={{ position: [5, -5, 5], fov: 50 }}
-          gl={{ antialias: true }}
-        >
-          <color attach="background" args={['#1f2937']} />
-          <ambientLight intensity={0.5} />
-          <spotLight
-            position={[10, 10, 10]}
-            angle={0.15}
-            penumbra={1}
-            intensity={1}
-            castShadow
-          />
-          <pointLight position={[-10, -10, -10]} intensity={0.5} />
-
-          <Suspense fallback={<LoadingFallback />}>
-            <Stage environment="city" intensity={0.6}>
-              <Model objData={objData} />
-            </Stage>
-          </Suspense>
-
-          {/* Coordinate axes gizmo - fixed position on screen */}
-          <GizmoHelper alignment="bottom-left" margin={[80, 80]}>
-            <GizmoViewport
-              axisColors={['red', 'green', 'blue']}
-              labelColor="white"
-              labels={['X', 'Y', 'Z']}
-            />
-          </GizmoHelper>
-
-          <Grid
-            args={[20, 20]}
-            cellSize={1}
-            cellThickness={0.5}
-            cellColor="#6b7280"
-            sectionSize={5}
-            sectionThickness={1}
-            sectionColor="#9ca3af"
-            fadeDistance={25}
-            fadeStrength={1}
-            followCamera={false}
-            infiniteGrid={true}
-          />
-
-          <OrbitControls
-            ref={controlsRef}
-            makeDefault
-            enableDamping
-            dampingFactor={0.05}
-            autoRotate
-            autoRotateSpeed={2}
-            enableRotate={true}
-            minPolarAngle={-Math.PI * 10}
-            maxPolarAngle={Math.PI * 10}
-          />
-        </Canvas>
-      </div>
+    <div className="w-full h-full rounded-lg overflow-hidden">
+      <Canvas
+        // Models count Z upwards.
+        onCreated={({ camera }) => camera.up.set(0, 0, 1)}
+        camera={{ position: [6, -10, 8], fov: 40, near: 0.1, far: 2000, up: [0, 0, 1] }}
+      >
+        <color attach="background" args={['#374151']} />
+        <hemisphereLight args={['#ffffff', '#9ca3af', 2]} position={[0, 0, 1]} />
+        <directionalLight position={[10, -20, 30]} intensity={2} />
+        <directionalLight position={[-20, 10, -10]} intensity={0.8} />
+        <Bounds fit clip observe margin={1.5}>
+          <primitive object={model} />
+        </Bounds>
+        <GizmoHelper alignment="bottom-left" margin={[60, 60]}>
+          <GizmoViewport axisColors={['#dc2626', '#16a34a', '#2563eb']} labelColor="white" />
+        </GizmoHelper>
+        <OrbitControls makeDefault enableDamping dampingFactor={0.1} />
+      </Canvas>
     </div>
   );
 }

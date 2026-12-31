@@ -14,21 +14,22 @@ A web-based tool to convert EasyEDA/LCSC components to KiCad format with real-ti
 
 ## ✨ Features
 
-- 🔍 **Component Search** - Search any EasyEDA/LCSC component by ID
-- 📐 **Schematic Symbol Viewer** - Interactive SVG-based schematic symbol visualization
-- 🎨 **2D Footprint Viewer** - Real-time PCB footprint preview with zoom and pan
-- 🎯 **3D Model Viewer** - Three.js-based 3D model viewer with full rotation
-- 💾 **KiCad Export** - Download `.kicad_sym`, `.kicad_mod`, `.obj`, and `.step` files
-- 📦 **Batch Download** - Download all files as a single ZIP archive
-- 🎪 **Side-by-Side View** - View schematic, footprint, and 3D model simultaneously
+- 🔍 **Part lookup** - Type an LCSC part number, or paste an LCSC or JLCPCB product link
+- 📐 **Symbol** - Pin names, numbers, types and directions, and parts with several units
+- 🎨 **Footprint** - Pads, slots, locating holes, silkscreen and courtyard
+- 🎯 **3D model** - Shown in its own colors, and placed on the footprint
+- 📦 **KiCad library (ZIP)** - The symbol, footprint and 3D model, already linked to each other
+- 💾 **Single files** - `.kicad_sym`, `.kicad_mod`, `.step` and `.obj`
+
+The files open in KiCad 6 and later.
 
 ## 🚀 Quick Start
 
-Try these example components:
-- **C2040** - MCU (LQFN-56)
-- **C25804** - USB Type-C Connector
-- **C2828** - Capacitor (0805)
-- **C14663** - LED
+Try these parts:
+- **C2040** - RP2040 (LQFN-56)
+- **C14877** - ATmega328P (TQFP-32)
+- **C2765186** - USB Type-C connector
+- **C7519** - USBLC6-2SC6 (SOT-23-6)
 
 ## 🛠️ Tech Stack
 
@@ -37,7 +38,7 @@ Try these example components:
 - **Styling**: Tailwind CSS
 - **3D Rendering**: Three.js, React Three Fiber, React Three Drei
 - **File Handling**: JSZip
-- **Deployment**: Vercel
+- **Deployment**: Cloudflare Workers
 
 ## 📦 Installation
 
@@ -53,81 +54,50 @@ npm install
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+`npm run dev` serves the pages only. To run the whole site with its API at [http://localhost:8787](http://localhost:8787):
 
-## 🎯 Usage
+```bash
+npm run build
+npm start
+```
 
-1. **Search**: Enter an LCSC component ID (e.g., C2040)
-2. **View**: See schematic symbol, footprint, and 3D model side-by-side
-3. **Download**:
-   - Click "Download Symbol" for `.kicad_sym` file
-   - Click "Download Footprint" for `.kicad_mod` file
-   - Click "Download OBJ/STEP" for 3D models
-   - Click "Download All (ZIP)" for everything at once
+Run the tests with `npm test`.
+
+## 🎯 Use the ZIP file in KiCad
+
+1. Unzip it in your project's folder. For your next parts, add their files to the same `easyeda2kicad` folder.
+2. In Preferences → Manage Symbol Libraries, add the part's `.kicad_sym` file.
+3. Once per project, in Preferences → Manage Footprint Libraries, add the `easyeda2kicad.pretty` folder and keep
+   `easyeda2kicad` as its nickname.
+
+```
+your-project/
+└── easyeda2kicad/
+    ├── RP2040.kicad_sym
+    ├── easyeda2kicad.pretty/     # footprints
+    └── easyeda2kicad.3dshapes/   # 3D models
+```
 
 ## 📁 Project Structure
 
 ```
 easyeda2kicad-web/
-├── app/
-│   ├── api/
-│   │   ├── component/[lcscId]/route.ts  # Component data API
-│   │   └── 3dmodel/[uuid]/route.ts      # 3D model file API
-│   ├── view/[lcscId]/page.tsx           # Main viewer page
-│   ├── icon.tsx                          # Custom favicon
-│   ├── page.tsx                          # Landing page
-│   └── layout.tsx                        # Root layout with footer
-├── components/
-│   ├── SchematicViewer.tsx              # Schematic symbol viewer
-│   ├── FootprintViewer.tsx              # 2D footprint viewer
-│   └── Model3DViewer.tsx                # 3D model viewer
+├── app/            # Pages
+├── components/     # Search box and viewers
 ├── lib/
-│   └── kicad-parser.ts                  # EasyEDA to KiCad converter
-└── types/
-    └── easyeda.ts                       # TypeScript definitions
+│   ├── easyeda.ts  # Reads EasyEDA's data
+│   ├── kicad.ts    # Writes KiCad symbols and footprints
+│   ├── model3d.ts  # Reads OBJ, writes VRML, places the model
+│   └── library.ts  # Names the files and links them
+├── worker/         # Cloudflare Worker with the API
+└── tests/          # Tests, with data of real parts
 ```
 
 ## 🔧 API Endpoints
 
-### GET `/api/component/[lcscId]`
-
-Fetch component information from EasyEDA.
-
-**Response:**
-```json
-{
-  "success": true,
-  "lcscId": "C2040",
-  "data": {
-    "schematicStr": "...",
-    "footprintStr": "...",
-    "title": "STM32F103C8T6",
-    "description": "ARM Microcontroller",
-    "3d_model": "uuid"
-  }
-}
-```
-
-### GET `/api/3dmodel/[uuid]?format=[obj|step]`
-
-Fetch 3D model files in OBJ or STEP format.
-
-## 🎨 Features in Detail
-
-### Schematic Symbol Viewer
-- SVG-based rendering with zoom and pan
-- Pin number and direction visualization
-- Grid background for easy alignment
-
-### Footprint Viewer
-- Accurate pad positioning and rotation
-- Interactive zoom and reset controls
-- Real-time coordinate display
-
-### 3D Model Viewer
-- Full 360° rotation
-- Auto-rotation mode
-- OBJ file format support
+- `GET /api/component/<LCSC number>` - EasyEDA's data for a part
+- `GET /api/3dmodel/<uuid>?format=obj|step` - 3D model file
+- `GET /api/preview/footprint/<LCSC number>` - The footprint as `.kicad_mod` text, without its 3D model
 
 ## 🙏 Acknowledgments
 
