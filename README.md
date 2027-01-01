@@ -101,7 +101,8 @@ easyeda2kicad-web/
 
 ## 🙏 Acknowledgments
 
-This project is inspired by [easyeda2kicad.py](https://github.com/uPesy/easyeda2kicad.py) by uPesy.
+This project is based on [easyeda2kicad.py](https://github.com/uPesy/easyeda2kicad.py) by uPesy (AGPL-3.0). Parts of the
+conversion code in `lib/` were ported from it to TypeScript and modified.
 
 ## ⚠️ Disclaimer
 
@@ -109,7 +110,10 @@ The accuracy of symbols and footprints converted by easyeda2kicad is not guarant
 
 ## 📄 License
 
-MIT License
+Copyright (c) 2026 Daekeun Kang
+
+[GNU Affero General Public License v3.0](LICENSE), the license of easyeda2kicad.py. If you run a modified version as a
+web service, you must offer its source code to the users.
 
 ## 👤 Author
 
